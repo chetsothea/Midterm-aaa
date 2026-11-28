@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Notice;
 use App\Models\TradeIn;
 use App\Models\Voucher;
+use App\Support\TeamAlerts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -61,6 +62,8 @@ class TradeInController extends Controller
             'photos' => $photos,
             'status' => 'pending',
         ]);
+
+        TeamAlerts::tradeIn($tradeIn);
 
         return response()->json($tradeIn->load('wantedProduct:id,name'), 201);
     }

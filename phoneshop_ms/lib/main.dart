@@ -6,6 +6,7 @@ import 'screens/home_screen.dart';
 import 'screens/splash_screen.dart';
 import 'data/api_service.dart';
 import 'hooks/favorites.dart';
+import 'hooks/recently_viewed.dart';
 import 'hooks/cart.dart';
 import 'hooks/language.dart';
 import 'hooks/theme_mode.dart';
@@ -33,6 +34,7 @@ void main() async {
   await AppLanguage.instance.load(); // Khmer or English, as last chosen
   await AppThemeMode.instance.load(); // dark or light, as last chosen
   await Favorites.instance.load(); // the phones tapped ♥ last time
+  await RecentlyViewed.instance.load(); // the phones opened last time
   await ApiService.findHost(); // emulator, USB phone or Wi-Fi phone
   await ApiService.restoreSession(); // still logged in from last time
   await Cart.instance.load(); // and the phones left in the cart

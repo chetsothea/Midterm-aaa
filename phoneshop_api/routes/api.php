@@ -1,24 +1,25 @@
 <?php
 
+use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Api\Admin\PaymentAccountController;
+use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\Admin\ReportController;
 use App\Http\Controllers\Api\Admin\StaffController;
 use App\Http\Controllers\Api\Admin\VoucherController;
 use App\Http\Controllers\Api\Admin\WarrantyController;
-use App\Http\Controllers\Api\AddressController;
-use App\Http\Controllers\Api\NoticeController;
-use App\Http\Controllers\Api\PasswordResetController;
-use App\Http\Controllers\Api\SavedListsController;
-use App\Http\Controllers\Api\StockAlertController;
-use App\Http\Controllers\Api\TradeInController;
-use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LiveController;
 use App\Http\Controllers\Api\LocationController;
+use App\Http\Controllers\Api\NoticeController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\SavedListsController;
+use App\Http\Controllers\Api\StockAlertController;
+use App\Http\Controllers\Api\TelegramController;
+use App\Http\Controllers\Api\TradeInController;
 use App\Http\Middleware\AdminOnly;
 use App\Http\Middleware\LogTeamActivity;
 use App\Http\Middleware\ShopTeam;
@@ -85,6 +86,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/products/{product}/stock-alert', [StockAlertController::class, 'store'])->middleware('throttle:30,1');
     Route::delete('/products/{product}/stock-alert', [StockAlertController::class, 'destroy']);
 
+    // The shop's Telegram bot on this account
+    Route::get('/telegram', [TelegramController::class, 'show']);
+    Route::post('/telegram/link', [TelegramController::class, 'link'])->middleware('throttle:10,1');
+    Route::get('/telegram/check', [TelegramController::class, 'check'])->middleware('throttle:40,1');
+    Route::delete('/telegram', [TelegramController::class, 'disconnect']);
+
     // The 🔔 inbox
     Route::get('/notices', [NoticeController::class, 'index']);
     Route::post('/notices/read', [NoticeController::class, 'readAll']);
@@ -113,6 +120,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Admin only: money, prices, settings and accounts
     Route::middleware([AdminOnly::class, LogTeamActivity::class])->prefix('admin')->group(function () {
+        Route::get('/telegram', [TelegramController::class, 'team']);
+        Route::post('/telegram/test', [TelegramController::class, 'test'])->middleware('throttle:5,1');
         Route::get('/activity', [StaffController::class, 'activity']);
         Route::get('/dashboard', [AdminOrderController::class, 'dashboard']);
         Route::get('/reports/sales', [ReportController::class, 'sales']);

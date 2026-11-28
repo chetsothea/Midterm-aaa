@@ -1,3 +1,4 @@
+import '../hooks/recently_viewed.dart';
 import '../hooks/notices.dart';
 import 'notices_screen.dart';
 import 'dart:async';
@@ -42,6 +43,13 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+// The phone a shared link points at: ?p=17 (also after a # on the web)
+String? sharedPhoneIdFrom(Uri uri) =>
+    uri.queryParameters['p'] ??
+    Uri.tryParse(
+      uri.fragment.startsWith('/') ? uri.fragment : '/${uri.fragment}',
+    )?.queryParameters['p'];
+
 class _HomeScreenState extends State<HomeScreen> {
   static const _banners = [
     'assets/images/banner_1.jpg',
@@ -67,6 +75,28 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _load();
     _refreshTimer = Live.poll(() => context, _refreshQuietly);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openSharedPhone());
+  }
+
+  // Opened from a shared phone link (the web shop at …/?p=17): that phone,
+  // once per visit
+  static bool _openedSharedLink = false;
+
+  Future<void> _openSharedPhone() async {
+    if (_openedSharedLink) return;
+    final id = int.tryParse(sharedPhoneIdFrom(Uri.base) ?? '');
+    if (id == null) return;
+    _openedSharedLink = true;
+    try {
+      final phone = await ApiService.fetchPhone(id);
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => ProductDetailScreen(phone: phone)),
+      );
+    } catch (_) {
+      // That phone is gone: the store is shown as usual
+    }
   }
 
   bool get _customer =>
@@ -99,6 +129,10 @@ class _HomeScreenState extends State<HomeScreen> {
       brand: _filter.brand,
       categoryId: _filter.categoryId,
     );
+    // Remember what is on screen, so a quiet refresh can tell if anything changed
+    _phones
+        .then((phones) => _shownSig = _signature(phones))
+        .catchError((_) => _shownSig = '');
     _loadActiveOrders();
     _loadLive();
     _loadBestSellers();
@@ -159,6 +193,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // A background refresh: the page stays as it is (no skeleton, no jump) and
   // only the numbers that changed roll to their new value
+  // What the store shows of each phone; a quiet refresh that finds the same
+  // values changes nothing on screen (rebuilding every card made the
+  // pictures blink every 20 seconds)
+  String _shownSig = '';
+
+  static String _signature(List<Phone> phones) => [
+    for (final p in phones)
+      '${p.id}|${p.name}|${p.price}|${p.oldPrice}|${p.stock}|${p.imageUrl}|'
+          '${p.colorImageUrls}|${p.variantStock}|${p.ratingAverage}|${p.ratingCount}',
+  ].join(';');
+
   Future<void> _refreshQuietly() async {
     try {
       final phones = await ApiService.fetchPhones(
@@ -166,7 +211,11 @@ class _HomeScreenState extends State<HomeScreen> {
         brand: _filter.brand,
         categoryId: _filter.categoryId,
       );
-      if (mounted) setState(() => _phones = Future.value(phones));
+      final sig = _signature(phones);
+      if (mounted && sig != _shownSig) {
+        _shownSig = sig;
+        setState(() => _phones = Future.value(phones));
+      }
       _loadLive();
     } catch (_) {
       // Offline for a moment: keep what is on screen
@@ -525,6 +574,37 @@ class _HomeScreenState extends State<HomeScreen> {
                                 StoreFilter(section: 'brands', brand: brand),
                               ),
                             ),
+                          ),
+                        ),
+                      // The phones this customer opened last, newest first
+                      if (onMainPage && _customer)
+                        SliverToBoxAdapter(
+                          child: ListenableBuilder(
+                            listenable: RecentlyViewed.instance,
+                            builder: (context, _) {
+                              final byId = {for (final p in all) p.id: p};
+                              final seen = [
+                                for (final id in RecentlyViewed.instance.ids)
+                                  ?byId[id],
+                              ];
+                              if (seen.isEmpty) return const SizedBox.shrink();
+                              return Column(
+                                children: [
+                                  _sectionTitle(
+                                    trf('បានមើលថ្មីៗ', 'Recently viewed'),
+                                    icon: Icons.history_rounded,
+                                    trailing: [
+                                      TextButton(
+                                        onPressed:
+                                            RecentlyViewed.instance.clear,
+                                        child: Text(trf('សម្អាត', 'Clear')),
+                                      ),
+                                    ],
+                                  ),
+                                  _cardRow(seen, 'seen'),
+                                ],
+                              );
+                            },
                           ),
                         ),
                       // The deals sit on a warm band of their own, so the sale

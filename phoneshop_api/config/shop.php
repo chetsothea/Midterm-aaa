@@ -29,4 +29,15 @@ return [
 
     // The shop's Telegram username (without @), opened by "Telegram" in the store menu
     'telegram' => env('SHOP_TELEGRAM', ''),
+
+    // The shop's Telegram bot (from @BotFather): new orders, payments and
+    // trade-ins to the team, order updates to customers who connected it.
+    // Messages are read by polling (`telegram:poll`), so no public URL is needed.
+    'telegram_bot' => [
+        'token' => env('TELEGRAM_BOT_TOKEN', ''),
+        'username' => env('TELEGRAM_BOT_USERNAME', ''), // optional, asked from Telegram
+    ],
+
+    // Where the web shop lives; a shared phone link (/p/17) sends people there
+    'web_url' => rtrim((string) env('SHOP_WEB_URL', ''), '/'),
 ];

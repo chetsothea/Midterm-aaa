@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Order;
-use App\Models\PaymentAccount;
-use App\Services\Bakong\Bakong;
 use App\Models\OrderItem;
+use App\Models\PaymentAccount;
 use App\Models\Product;
-use Illuminate\Support\Facades\DB;
+use App\Services\Bakong\Bakong;
+use App\Support\PhoneSearch;
+use App\Support\Shipping;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -20,13 +22,6 @@ class ProductController extends Controller
         // Each phone carries its star average and number of reviews
         $query = Product::query()->withRating()->latest();
 
-        if ($search = $request->query('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('brand', 'like', "%{$search}%");
-            });
-        }
-
         if ($brand = $request->query('brand')) {
             $query->where('brand', $brand);
         }
@@ -35,7 +30,16 @@ class ProductController extends Controller
             $query->where('category_id', $categoryId);
         }
 
-        return $query->get();
+        $search = trim((string) $request->query('search', ''));
+        if ($search === '') {
+            return $query->get();
+        }
+        $all = clone $query;
+        PhoneSearch::apply($query, $search);
+        $found = $query->get();
+
+        // Nothing spelled that way: the phones with near spellings
+        return $found->isNotEmpty() ? $found : PhoneSearch::near($all->limit(1000)->get(), $search);
     }
 
     // The phones customers buy most (units in orders that weren't cancelled),
@@ -91,17 +95,17 @@ class ProductController extends Controller
         return [
             'telegram' => ltrim((string) config('shop.telegram'), '@'),
             // Riel for one dollar, to show ៛ next to $ (the admin sets it)
-            'khr_rate' => \App\Support\Shipping::khrRate(),
+            'khr_rate' => Shipping::khrRate(),
             'brands' => $brandsOf(Product::query()),
             // Smartphone and 2nd Hand first, any other category after them
             'categories' => Category::orderBy('id')->get()
                 ->sortBy(fn ($category) => ['Smartphone' => 0, '2nd Hand' => 1][$category->name] ?? 2)
                 ->values()
                 ->map(fn ($category) => [
-                'id' => $category->id,
-                'name' => $category->name,
-                'brands' => $brandsOf($category->products()),
-            ]),
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'brands' => $brandsOf($category->products()),
+                ]),
         ];
     }
 
@@ -115,7 +119,7 @@ class ProductController extends Controller
             ...$accounts[0],
             'accounts' => $accounts,
             'bakong' => Bakong::enabled(),
-            'shipping' => \App\Support\Shipping::rates(),
+            'shipping' => Shipping::rates(),
         ];
     }
 }

@@ -145,7 +145,7 @@ class AuthController extends Controller
 
     public function me(Request $request)
     {
-        return $request->user();
+        return $request->user()->append('telegram_connected');
     }
 
     // The customer closes their own account (App Store and Play Store require

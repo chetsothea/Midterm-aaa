@@ -16,6 +16,7 @@ import 'admin_staff_screen.dart';
 import 'admin_trade_ins_screen.dart';
 import 'admin_vouchers_screen.dart';
 import 'warranty_screens.dart';
+import '../telegram_screen.dart';
 import '../../hooks/language.dart';
 import '../../theme/app_theme.dart';
 
@@ -254,6 +255,12 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                     () => const AdminVouchersScreen(),
                   ),
                 ],
+                // Each of the team connects their own Telegram for alerts
+                (
+                  Icons.send_rounded,
+                  trf('Telegram (ការជូនដំណឹង)', 'Telegram alerts'),
+                  () => TelegramScreen(admin: _isAdmin),
+                ),
                 (
                   Icons.verified_user_outlined,
                   trf('ពិនិត្យការធានា (IMEI)', 'Warranty check (IMEI)'),

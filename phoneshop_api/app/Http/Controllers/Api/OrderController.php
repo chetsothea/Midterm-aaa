@@ -8,6 +8,8 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\Voucher;
 use App\Services\Bakong\BakongUnavailable;
+use App\Support\Shipping;
+use App\Support\TeamAlerts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -17,6 +19,7 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         Order::expireUnpaid(); // free stock held by orders nobody paid for
+
         // Not the cancelled ones the customer removed from their list
         return $request->user()->orders()->whereNull('customer_hidden_at')
             ->with(['items.product', 'trackings'])->latest()->get();
@@ -79,9 +82,9 @@ class OrderController extends Controller
             'voucher_code' => $charges['voucher']?->code,
             'voucher_label' => $charges['voucher']?->label,
             'shipping_fee' => $charges['shipping_fee'],
-            'shipping_zone' => \App\Support\Shipping::isPhnomPenh($data['address'] ?? '') ? 'phnom_penh' : 'province',
+            'shipping_zone' => Shipping::isPhnomPenh($data['address'] ?? '') ? 'phnom_penh' : 'province',
             'total' => $charges['total'],
-            'shipping' => \App\Support\Shipping::rates(),
+            'shipping' => Shipping::rates(),
         ];
     }
 
@@ -160,7 +163,7 @@ class OrderController extends Controller
             $discount = $voucher->discountFor($subtotal);
         }
 
-        $fee = \App\Support\Shipping::feeFor($address, $subtotal - $discount);
+        $fee = Shipping::feeFor($address, $subtotal - $discount);
 
         return [
             'voucher' => $voucher,
@@ -209,7 +212,10 @@ class OrderController extends Controller
         $order->attachBakongQr();
 
         // fresh() so the database defaults (status, payment_status) are included
-        return $order->fresh(['items.product', 'trackings']);
+        $order = $order->fresh(['items.product', 'trackings']);
+        TeamAlerts::newOrder($order);
+
+        return $order;
     }
 
     // Customer says they paid by the shop's QR / bank transfer; the admin then checks the
@@ -304,7 +310,11 @@ class OrderController extends Controller
             'verifying' => 'អតិថិជនបានបោះបង់ · ពិនិត្យការបង់ប្រាក់ ហើយបង្វិលប្រាក់បើបានទទួល',
             default => 'អតិថិជនបានបោះបង់ Order',
         };
+        $paid = $order->payment_status === 'paid';
         $order->cancelAndRestock($note);
+        if ($paid) {
+            TeamAlerts::refundDue($order);
+        }
 
         return $order->load(['items.product', 'trackings']);
     }

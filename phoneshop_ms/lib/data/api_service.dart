@@ -81,6 +81,10 @@ class ApiService {
 
   static String get baseUrl => '$host/api';
 
+  // A phone's own link to share; the server answers it with a preview page
+  // (picture, name, price) and sends people on to the shop
+  static String shareUrl(int productId) => '$host/p/$productId';
+
   static String? token;
   static User? currentUser;
 
@@ -336,6 +340,32 @@ class ApiService {
   static Future<void> deleteAddress(int id) async => _handle(
     await http.delete(Uri.parse('$baseUrl/addresses/$id'), headers: _headers),
   );
+
+  // ---------- Telegram bot ----------
+
+  // (bot switched on, this account connected)
+  static Future<(bool, bool)> fetchTelegram() async {
+    final Map data = await _get('/telegram');
+    return (data['enabled'] == true, data['connected'] == true);
+  }
+
+  // The one-time t.me link that connects this account
+  static Future<String> telegramLink() async =>
+      '${(await _post('/telegram/link') as Map)['url']}';
+
+  static Future<bool> telegramConnected() async =>
+      (await _get('/telegram/check') as Map)['connected'] == true;
+
+  static Future<void> disconnectTelegram() async => _handle(
+    await http.delete(Uri.parse('$baseUrl/telegram'), headers: _headers),
+  );
+
+  // Admin: the bot's name and which of the team get its messages
+  static Future<Map<String, dynamic>> fetchTelegramTeam() async =>
+      Map<String, dynamic>.from(await _get('/admin/telegram') as Map);
+
+  static Future<int> sendTelegramTest() async =>
+      ((await _post('/admin/telegram/test') as Map)['sent'] as num).toInt();
 
   // ---------- ♥ and cart kept on the account ----------
 

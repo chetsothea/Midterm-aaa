@@ -10,7 +10,10 @@ void main() {
     expect(sizedImageUrl(url, 300 * 2), '$url?w=640');
     expect(sizedImageUrl(url, 2000), url); // bigger than every copy
     // Not ours, or already sized: left alone
-    expect(sizedImageUrl('https://cdn.example/x.png', 100), 'https://cdn.example/x.png');
+    expect(
+      sizedImageUrl('https://cdn.example/x.png', 100),
+      'https://cdn.example/x.png',
+    );
     expect(sizedImageUrl('$url?w=320', 100), '$url?w=320');
   });
 }

@@ -5,19 +5,29 @@ import '../theme/app_theme.dart';
 import 'common.dart';
 import 'ux.dart';
 
-// What the customer narrowed the phone grid to: some brands, a price range
-// and some storage sizes. Empty sets / null bounds mean "any".
+// The order of the phone grid
+enum PhoneSort { recommended, priceLow, priceHigh, newest, topRated }
+
+// What the customer narrowed the phone grid to: some brands, a price range,
+// storage and RAM sizes, new or used, and the order. Empty sets / null
+// bounds mean "any".
 class ProductFilter {
   final Set<String> brands;
   final double? minPrice;
   final double? maxPrice;
   final Set<String> storages;
+  final Set<String> rams;
+  final bool? used; // null: both, false: new only, true: used only
+  final PhoneSort sort;
 
   const ProductFilter({
     this.brands = const {},
     this.minPrice,
     this.maxPrice,
     this.storages = const {},
+    this.rams = const {},
+    this.used,
+    this.sort = PhoneSort.recommended,
   });
 
   static const none = ProductFilter();
@@ -25,14 +35,23 @@ class ProductFilter {
   bool get isActive =>
       brands.isNotEmpty ||
       storages.isNotEmpty ||
+      rams.isNotEmpty ||
+      used != null ||
       minPrice != null ||
-      maxPrice != null;
+      maxPrice != null ||
+      sort != PhoneSort.recommended;
 
   // How many kinds of limit are set, for the badge on the filter button
   int get count =>
       (brands.isNotEmpty ? 1 : 0) +
       (storages.isNotEmpty ? 1 : 0) +
-      (minPrice != null || maxPrice != null ? 1 : 0);
+      (rams.isNotEmpty ? 1 : 0) +
+      (used != null ? 1 : 0) +
+      (minPrice != null || maxPrice != null ? 1 : 0) +
+      (sort != PhoneSort.recommended ? 1 : 0);
+
+  static bool isUsed(Phone phone) =>
+      phone.condition.trim().toLowerCase() != 'new';
 
   // Every size a phone comes in (its options, or its single size)
   static Set<String> storagesOf(Phone phone) => {
@@ -48,11 +67,45 @@ class ProductFilter {
         storagesOf(phone).intersection(storages).isEmpty) {
       return false;
     }
+    if (rams.isNotEmpty && !rams.contains(phone.ram)) return false;
+    if (used != null && isUsed(phone) != used) return false;
     return true;
   }
 
-  List<Phone> apply(List<Phone> phones) =>
-      isActive ? phones.where(matches).toList() : phones;
+  List<Phone> apply(List<Phone> phones) {
+    if (!isActive) return phones;
+    final shown = phones.where(matches).toList();
+    // Sold-out phones stay last whatever the order
+    int byStock(Phone a, Phone b) =>
+        (a.stock > 0 ? 0 : 1).compareTo(b.stock > 0 ? 0 : 1);
+    final Comparator<Phone>? order = switch (sort) {
+      PhoneSort.recommended => null,
+      PhoneSort.priceLow => (a, b) => a.price.compareTo(b.price),
+      PhoneSort.priceHigh => (a, b) => b.price.compareTo(a.price),
+      PhoneSort.newest => (a, b) => b.id.compareTo(a.id),
+      PhoneSort.topRated => (a, b) {
+        final stars = b.ratingAverage.compareTo(a.ratingAverage);
+        return stars != 0 ? stars : b.ratingCount.compareTo(a.ratingCount);
+      },
+    };
+    if (order == null) return shown;
+    // Ties keep the shop's order (List.sort alone isn't stable)
+    final place = {for (var i = 0; i < shown.length; i++) shown[i].id: i};
+    return shown..sort((a, b) {
+      final stock = byStock(a, b);
+      if (stock != 0) return stock;
+      final first = order(a, b);
+      return first != 0 ? first : place[a.id]!.compareTo(place[b.id]!);
+    });
+  }
+
+  static String sortLabel(PhoneSort sort) => switch (sort) {
+    PhoneSort.recommended => trf('ណែនាំ', 'Recommended'),
+    PhoneSort.priceLow => trf('តម្លៃ ទាប → ខ្ពស់', 'Price: low to high'),
+    PhoneSort.priceHigh => trf('តម្លៃ ខ្ពស់ → ទាប', 'Price: high to low'),
+    PhoneSort.newest => trf('ថ្មីបំផុត', 'Newest'),
+    PhoneSort.topRated => trf('ពិន្ទុខ្ពស់', 'Top rated'),
+  };
 }
 
 // The tune button with a small blue number when a filter is on
@@ -110,6 +163,9 @@ class _FilterSheet extends StatefulWidget {
 class _FilterSheetState extends State<_FilterSheet> {
   late final Set<String> _brands = {...widget.current.brands};
   late final Set<String> _storages = {...widget.current.storages};
+  late final Set<String> _rams = {...widget.current.rams};
+  late bool? _used = widget.current.used;
+  late PhoneSort _sort = widget.current.sort;
   late double _lowest = 0, _highest = 0;
   late RangeValues _range;
 
@@ -146,9 +202,27 @@ class _FilterSheetState extends State<_FilterSheet> {
     }.toList()..sort((a, b) => size(a).compareTo(size(b)));
   }
 
+  // 4GB, 6GB, 8GB, 12GB ...
+  List<String> get _allRams =>
+      {
+        for (final p in widget.phones)
+          if (p.ram.isNotEmpty) p.ram,
+      }.toList()..sort(
+        (a, b) => (int.tryParse(RegExp(r'\d+').stringMatch(a) ?? '') ?? 0)
+            .compareTo(int.tryParse(RegExp(r'\d+').stringMatch(b) ?? '') ?? 0),
+      );
+
+  // New / used only offered when the shop has both
+  bool get _hasBoth =>
+      widget.phones.any(ProductFilter.isUsed) &&
+      widget.phones.any((p) => !ProductFilter.isUsed(p));
+
   ProductFilter get _result => ProductFilter(
     brands: _brands,
     storages: _storages,
+    rams: _rams,
+    used: _used,
+    sort: _sort,
     minPrice: _range.start > _lowest ? _range.start : null,
     maxPrice: _range.end < _highest ? _range.end : null,
   );
@@ -187,6 +261,33 @@ class _FilterSheetState extends State<_FilterSheet> {
     ],
   );
 
+  // One choice among several (order, new / used)
+  Widget _choices<T>(
+    List<(T, String)> options,
+    T picked,
+    ValueChanged<T> pick,
+  ) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final (value, label) in options)
+        ChoiceChip(
+          label: Text(label),
+          selected: value == picked,
+          showCheckmark: false,
+          selectedColor: AppColors.accent,
+          labelStyle: TextStyle(
+            color: value == picked ? Colors.white : AppColors.text,
+            fontWeight: FontWeight.w600,
+          ),
+          onSelected: (_) {
+            Haptics.tap();
+            setState(() => pick(value));
+          },
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final matches = _result.apply(widget.phones).length;
@@ -213,6 +314,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                   onPressed: () => setState(() {
                     _brands.clear();
                     _storages.clear();
+                    _rams.clear();
+                    _used = null;
+                    _sort = PhoneSort.recommended;
                     _range = RangeValues(_lowest, _highest);
                   }),
                   child: Text(trf('សម្អាត', 'Reset')),
@@ -224,6 +328,15 @@ class _FilterSheetState extends State<_FilterSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    _heading(trf('តម្រៀប', 'Sort by')),
+                    _choices<PhoneSort>(
+                      [
+                        for (final s in PhoneSort.values)
+                          (s, ProductFilter.sortLabel(s)),
+                      ],
+                      _sort,
+                      (s) => _sort = s,
+                    ),
                     if (_allBrands.isNotEmpty) ...[
                       _heading(trf('ម៉ាក', 'Brand')),
                       _chips(_allBrands, _brands),
@@ -259,6 +372,22 @@ class _FilterSheetState extends State<_FilterSheet> {
                     if (_allStorages.isNotEmpty) ...[
                       _heading(trf('ទំហំផ្ទុក', 'Storage')),
                       _chips(_allStorages, _storages),
+                    ],
+                    if (_allRams.length > 1) ...[
+                      _heading('RAM'),
+                      _chips(_allRams, _rams),
+                    ],
+                    if (_hasBoth) ...[
+                      _heading(trf('ស្ថានភាព', 'Condition')),
+                      _choices<bool?>(
+                        [
+                          (null, trf('ទាំងអស់', 'All')),
+                          (false, trf('ថ្មី', 'New')),
+                          (true, trf('មួយទឹក', 'Used')),
+                        ],
+                        _used,
+                        (u) => _used = u,
+                      ),
                     ],
                     const SizedBox(height: AppSpacing.lg),
                   ],

@@ -30,6 +30,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(400, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: AccountScreen()));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('កែព័ត៌មាន'));
     await tester.pumpAndSettle();
   }

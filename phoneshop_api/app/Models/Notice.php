@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\TelegramBot;
 use Illuminate\Database\Eloquent\Model;
 
 // One message in a customer's in-app inbox (the 🔔 in the app)
@@ -18,5 +19,10 @@ class Notice extends Model
             return;
         }
         static::create(['user_id' => $userId, 'kind' => $kind, 'title' => $title, 'body' => $body] + $links);
+        // ... and on Telegram, for those who connected it
+        TelegramBot::send(
+            User::whereKey($userId)->value('telegram_chat_id'),
+            '<b>'.e($title).'</b>'.($body ? "\n".e($body) : '')
+        );
     }
 }

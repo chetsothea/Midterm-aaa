@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\Bakong\Bakong;
 use App\Services\Bakong\BakongUnavailable;
+use App\Support\TeamAlerts;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -65,6 +66,9 @@ class Order extends Model
         // The customer hears about every step in the app's 🔔
         static::updated(function (Order $order) {
             $order->noticeCustomer();
+            if ($order->wasChanged('payment_status') && $order->payment_status === 'paid') {
+                TeamAlerts::paid($order);
+            }
         });
     }
 

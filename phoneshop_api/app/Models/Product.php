@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\TeamAlerts;
+use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
@@ -42,6 +44,7 @@ class Product extends Model
         static::updated(function (Product $product) {
             $product->announceRestock();
             $product->announcePriceDrop();
+            $product->warnLowStock();
         });
     }
 
@@ -51,6 +54,20 @@ class Product extends Model
         $prices = $sizes ? array_map(fn ($o) => (float) $o['price'], $sizes) : [$price];
 
         return round(min($prices) * (1 - ($discount ?? 0) / 100), 2);
+    }
+
+    // The team hears once, when the stock first falls to the low-stock line (or to 0)
+    private function warnLowStock(): void
+    {
+        if (! $this->wasChanged('stock')) {
+            return;
+        }
+        $line = Setting::lowStockThreshold();
+        $was = (int) $this->getOriginal('stock');
+        $now = (int) $this->stock;
+        if ($now < $was && ($now === 0 || ($now <= $line && $was > $line))) {
+            TeamAlerts::lowStock($this, $now);
+        }
     }
 
     private function announceRestock(): void
@@ -218,6 +235,7 @@ class Product extends Model
     public function scopeWithRating($query)
     {
         $shown = fn ($q) => $q->whereNull('hidden_at'); // hidden reviews don't count
+
         return $query->withAvg(['reviews' => $shown], 'rating')->withCount(['reviews' => $shown]);
     }
 
@@ -250,6 +268,6 @@ class Product extends Model
 
     private static function uploadUrl(?string $file): string
     {
-        return \App\Support\Uploads::url($file);
+        return Uploads::url($file);
     }
 }

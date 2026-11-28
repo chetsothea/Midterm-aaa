@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../data/models/phone.dart';
@@ -300,7 +301,30 @@ class ProductCard extends StatelessWidget {
 // How long each colour stays on a store card
 const cardColorInterval = Duration(seconds: 3);
 
-// The picture of each colour in turn, fading from one to the next.
+// The cross-fade between two colours
+const cardCrossFade = Duration(milliseconds: 350);
+
+// Loads a picture into the image cache (tests swap this out, since pictures
+// can't download there)
+Future<void> Function(ImageProvider, BuildContext) cardImagePreload =
+    _preloadOrThrow;
+
+// precacheImage, but a picture that can't load is an error for the card to
+// handle (it skips that colour) rather than one reported to the whole app
+Future<void> _preloadOrThrow(ImageProvider image, BuildContext context) async {
+  Object? failure;
+  await precacheImage(image, context, onError: (error, _) => failure = error);
+  if (failure != null) throw failure!;
+}
+
+// Each card's first change comes after a random 0–1.5 s, so the cards of a
+// list don't all change at the same moment (tests make it fixed)
+int Function() cardCycleOffsetMs = () => Random().nextInt(1500);
+
+// The picture of each colour in turn, cross-fading from one to the next.
+// Every colour's picture is built once and stays mounted, stacked on top of
+// each other; a change only animates their opacity, so no picture is ever
+// re-created or re-downloaded mid-change (that made the card blink).
 // A phone with one picture just shows it.
 class _CardImage extends StatefulWidget {
   final Phone phone;
@@ -311,9 +335,26 @@ class _CardImage extends StatefulWidget {
   State<_CardImage> createState() => _CardImageState();
 }
 
-class _CardImageState extends State<_CardImage> {
+class _CardImageState extends State<_CardImage>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+  // At most this many colours cycle (each one is a decoded picture in memory)
+  static const _maxColours = 6;
+
+  Timer? _start;
   Timer? _timer;
   int _index = 0;
+  int _previous = 0; // the colour fading out
+  // 0 → 1 over one cross-fade; drives the pictures' own opacity
+  late final AnimationController _fade;
+  // The colour coming in rises quickly, the one going out stays until late,
+  // so the phone never looks see-through mid-change
+  late final CurvedAnimation _fadeIn;
+  late final CurvedAnimation _fadeOut;
+  late final Animation<double> _fadingOut;
+  bool _preloaded = false;
+  bool _foreground = true;
+  // Pictures that are in the cache; the card only moves to those
+  final Set<String> _ready = {};
 
   // Each picture once, in the order of the colours
   List<String> get _urls {
@@ -321,26 +362,110 @@ class _CardImageState extends State<_CardImage> {
     final urls = phone.colors
         .map(phone.imageFor)
         .where((u) => u.isNotEmpty)
-        .toSet();
+        .toSet()
+        .take(_maxColours);
     return urls.isEmpty ? [phone.imageUrl] : urls.toList();
+  }
+
+  // The copy the card shows (a small WebP); the same provider is preloaded
+  // and drawn, so the preload really fills the cache the Image reads from
+  static ImageProvider _provider(String url) {
+    final picture = NetworkImage(sizedImageUrl(url, 500));
+    return kIsWeb ? picture : ResizeImage(picture, width: 500);
   }
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(cardColorInterval, (_) {
-      // Not while another page covers the store
-      if (_urls.length > 1 && TickerMode.valuesOf(context).enabled) {
-        setState(() {
-          _index++;
-        });
-      }
+    _fade = AnimationController(vsync: this, duration: cardCrossFade)
+      ..value = 1;
+    _fadeIn = CurvedAnimation(parent: _fade, curve: Curves.easeOut);
+    _fadeOut = CurvedAnimation(parent: _fade, curve: Curves.easeIn);
+    _fadingOut = ReverseAnimation(_fadeOut);
+    WidgetsBinding.instance.addObserver(this);
+    // One timer per card, started after a random offset, cancelled in dispose
+    _start = Timer(Duration(milliseconds: cardCycleOffsetMs()), () {
+      _timer = Timer.periodic(cardColorInterval, (_) => _next());
     });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_preloaded) {
+      _preloaded = true;
+      _preloadAll();
+    }
+  }
+
+  // Every colour's picture into the cache as soon as the card appears
+  Future<void> _preloadAll() async {
+    for (final url in _urls) {
+      if (url.startsWith('asset:')) {
+        _ready.add(url);
+        continue;
+      }
+      try {
+        await cardImagePreload(_provider(url), context);
+        _ready.add(url);
+      } catch (_) {
+        // That colour won't load: the card skips it
+      }
+      if (!mounted) return;
+    }
+  }
+
+  // Paused while the app is in the background
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+  }
+
+  // On screen at all (a card scrolled out of a row doesn't change)
+  bool get _onScreen {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) return false;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    return rect.overlaps(Offset.zero & MediaQuery.sizeOf(context));
+  }
+
+  void _next() {
+    final urls = _urls;
+    if (!mounted || urls.length < 2 || !_foreground) return;
+    // Not while another page covers the store, nor off screen
+    if (!TickerMode.valuesOf(context).enabled || !_onScreen) return;
+    // The next colour whose picture is already loaded
+    for (var step = 1; step < urls.length; step++) {
+      final i = (_index + step) % urls.length;
+      if (_ready.contains(urls[i])) {
+        setState(() {
+          _previous = _index;
+          _index = i;
+        });
+        _fade.forward(from: 0);
+        return;
+      }
+    }
+  }
+
+  // Fading in, fading out, or hidden
+  Animation<double> _opacityOf(int i, int current, int count) {
+    if (count == 1) return const AlwaysStoppedAnimation(1);
+    if (i == current) return _fadeIn;
+    if (i == _previous % count && _previous % count != current) {
+      return _fadingOut;
+    }
+    return const AlwaysStoppedAnimation(0);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _start?.cancel();
     _timer?.cancel();
+    _fadeIn.dispose();
+    _fadeOut.dispose();
+    _fade.dispose();
     super.dispose();
   }
 
@@ -350,7 +475,7 @@ class _CardImageState extends State<_CardImage> {
       child: Icon(Icons.phone_android, size: 64, color: Colors.grey),
     );
     final urls = _urls;
-    final url = urls[_index % urls.length];
+    final current = _index % urls.length;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -359,35 +484,41 @@ class _CardImageState extends State<_CardImage> {
           colors: [AppColors.surfaceHigh, AppColors.tileLow],
         ),
       ),
-      child: url.isEmpty
+      child: urls.first.isEmpty
           ? placeholder
-          // contain + padding: the whole phone shows, never cropped by the card
+          // contain + padding: the whole phone shows, never cropped by the card.
+          // The tile keeps its size whatever is loading.
           : Padding(
               padding: const EdgeInsets.all(14),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 500),
-                child: SizedBox.expand(
-                  key: ValueKey(url),
-                  // Mock mode's pictures are bundled with the app
-                  child: url.startsWith('asset:')
-                      ? Image.asset(
-                          url.substring(6),
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => placeholder,
-                        )
-                      : Image.network(
-                          // A small WebP copy (≈20KB instead of ≈500KB)
-                          sizedImageUrl(url, 500),
-                          fit: BoxFit.contain,
-                          // Decode at card size, so scrolling stays smooth on a phone.
-                          // Not on the web, where the plain <img> fallback can't be resized.
-                          cacheWidth: kIsWeb ? null : 500,
-                          // On Web, fall back to a plain <img> tag so images load without CORS headers
-                          webHtmlElementStrategy:
-                              WebHtmlElementStrategy.fallback,
-                          errorBuilder: (_, _, _) => placeholder,
-                        ),
-                ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  for (var i = 0; i < urls.length; i++)
+                    // Same key, same place: never rebuilt from scratch
+                    KeyedSubtree(
+                      key: ValueKey(urls[i]),
+                      child: urls[i].startsWith('asset:')
+                          // Mock mode's pictures are bundled with the app
+                          ? Image.asset(
+                              urls[i].substring(6),
+                              fit: BoxFit.contain,
+                              opacity: _opacityOf(i, current, urls.length),
+                              errorBuilder: (_, _, _) => placeholder,
+                            )
+                          : Image(
+                              // A small WebP copy (≈20KB instead of ≈500KB)
+                              image: _provider(urls[i]),
+                              fit: BoxFit.contain,
+                              gaplessPlayback: true,
+                              // Opacity applied while drawing the picture (no
+                              // extra layer, which on the web left empty frames)
+                              opacity: _opacityOf(i, current, urls.length),
+                              errorBuilder: (_, _, _) => i == 0
+                                  ? placeholder
+                                  : const SizedBox.shrink(),
+                            ),
+                    ),
+                ],
               ),
             ),
     );

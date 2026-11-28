@@ -1,5 +1,6 @@
 import 'delete_account_screen.dart';
 import 'privacy_screen.dart';
+import 'telegram_screen.dart';
 import 'trade_in_screen.dart';
 import 'package:flutter/material.dart';
 import '../data/api_service.dart';
@@ -435,6 +436,20 @@ class _AccountScreenState extends State<AccountScreen> {
                     () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const TradeInScreen()),
+                    ),
+                  ),
+                  const Divider(height: 1, indent: 66),
+                  _menuItem(
+                    Icons.send_rounded,
+                    const Color(0xFF229ED9),
+                    trf('ភ្ជាប់ Telegram', 'Connect Telegram'),
+                    trf(
+                      'ទទួលស្ថានភាព Order នៅ Telegram',
+                      'Get order updates on Telegram',
+                    ),
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const TelegramScreen()),
                     ),
                   ),
                 ],

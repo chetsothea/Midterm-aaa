@@ -3,10 +3,12 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\Uploads;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -42,6 +44,9 @@ class User extends Authenticatable
         'avatar',
         'favorite_ids',
         'saved_cart',
+        'telegram_chat_id',
+        'telegram_link_code',
+        'telegram_link_expires_at',
     ];
 
     protected $appends = ['avatar_url', 'google_account'];
@@ -61,10 +66,16 @@ class User extends Authenticatable
         ];
     }
 
+    // Gets the shop bot's messages on Telegram
+    public function getTelegramConnectedAttribute(): bool
+    {
+        return (bool) $this->telegram_chat_id;
+    }
+
     // Full URL of the profile picture, '' when there is none
     public function getAvatarUrlAttribute(): string
     {
-        return \App\Support\Uploads::url($this->avatar);
+        return Uploads::url($this->avatar);
     }
 
     // Signs in with Google (has no password of their own to type)
@@ -84,7 +95,7 @@ class User extends Authenticatable
             array_push($files, ...($tradeIn->photos ?? []));
         }
 
-        \Illuminate\Support\Facades\DB::transaction(function () {
+        DB::transaction(function () {
             foreach ($this->orders as $order) {
                 $order->update([
                     'user_id' => null,

@@ -1,8 +1,10 @@
+import '../data/share_phone.dart';
 import '../data/riel.dart';
 import 'package:flutter/material.dart';
 import '../data/models/phone.dart';
 import '../hooks/cart.dart';
 import '../hooks/favorites.dart';
+import '../hooks/recently_viewed.dart';
 import '../components/brand_row.dart';
 import '../components/common.dart';
 import '../components/motion.dart';
@@ -40,6 +42,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   void initState() {
     super.initState();
+    // For the "recently viewed" row on the store (customers only)
+    if (!(ApiService.currentUser?.isTeam ?? false)) {
+      RecentlyViewed.instance.add(widget.phone.id);
+    }
     if (ApiService.isLoggedIn && !(ApiService.currentUser?.isTeam ?? false)) {
       ApiService.fetchStockAlerts()
           .then((a) {
@@ -433,6 +439,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       appBar: storeAppBar(
         title: Text(phone.name, overflow: TextOverflow.ellipsis),
         actions: [
+          // The phone's own link, to send on Telegram / Facebook
+          IconButton(
+            tooltip: trf('ចែករំលែក', 'Share'),
+            icon: const Icon(Icons.ios_share_rounded),
+            onPressed: () async {
+              final copied = await sharePhone(phone);
+              if (copied && context.mounted) {
+                showMessage(
+                  context,
+                  trf('បានចម្លង Link រួចហើយ', 'Link copied'),
+                );
+              }
+            },
+          ),
           // Side by side with another phone
           IconButton(
             tooltip: trf('ប្រៀបធៀប', 'Compare'),
