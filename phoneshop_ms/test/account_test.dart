@@ -40,7 +40,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('ការកំណត់'), findsOneWidget);
-      expect(find.text('PS168 • v1.0.0'), findsOneWidget);
+      expect(find.text('PS CG • v1.0.0'), findsOneWidget);
 
       await tester.tap(find.text('EN'));
       await tester.pump();

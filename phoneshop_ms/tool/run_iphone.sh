@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs PS168 on the iPhone plugged into this Mac, pointed at the API on
+# Installs PS CG on the iPhone plugged into this Mac, pointed at the API on
 # this Mac. Works when the Mac uses the iPhone's hotspot (Wi-Fi or USB): the
 # Mac's address there changes between connections, so it is looked up each time.
 #

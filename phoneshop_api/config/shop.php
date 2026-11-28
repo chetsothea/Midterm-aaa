@@ -16,8 +16,8 @@ return [
     // Token: register at https://api-bakong.nbc.gov.kh (it expires; renew it).
     'bakong' => [
         'token' => env('BAKONG_TOKEN', ''),
-        'account_id' => env('BAKONG_ACCOUNT_ID', ''), // e.g. ps168@aclb
-        'merchant_name' => env('BAKONG_MERCHANT_NAME', 'PS168'),
+        'account_id' => env('BAKONG_ACCOUNT_ID', ''), // e.g. pscg@aclb
+        'merchant_name' => env('BAKONG_MERCHANT_NAME', 'PS CG'),
         'merchant_city' => env('BAKONG_MERCHANT_CITY', 'Phnom Penh'),
         'currency' => env('BAKONG_CURRENCY', 'USD'),
         'api_url' => env('BAKONG_API_URL', 'https://api-bakong.nbc.gov.kh'),

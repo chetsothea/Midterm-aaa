@@ -87,7 +87,7 @@ class Khqr
     // Plain ASCII and within the field's limit
     private static function clip(string $text, int $max): string
     {
-        $ascii = preg_replace('/[^\x20-\x7E]/', '', $text) ?: 'PS168';
+        $ascii = preg_replace('/[^\x20-\x7E]/', '', $text) ?: 'PS CG';
 
         return substr($ascii, 0, $max);
     }

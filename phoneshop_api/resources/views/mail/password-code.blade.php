@@ -1,6 +1,6 @@
 សួស្តី {{ $name }},
 
-លេខកូដសម្រាប់កំណត់ពាក្យសម្ងាត់ថ្មីនៅ PS168 គឺ:
+លេខកូដសម្រាប់កំណត់ពាក្យសម្ងាត់ថ្មីនៅ PS CG គឺ:
 
     {{ $code }}
 
@@ -10,5 +10,5 @@
 
 Hello {{ $name }},
 
-Your PS168 password reset code is {{ $code }}. It works for {{ $minutes }} minutes.
+Your PS CG password reset code is {{ $code }}. It works for {{ $minutes }} minutes.
 If you didn't ask for it, ignore this e-mail. Never share this code with anyone, not even shop staff.

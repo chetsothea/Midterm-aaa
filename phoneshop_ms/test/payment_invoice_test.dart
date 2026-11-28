@@ -52,7 +52,7 @@ void main() {
         }
         return json({
           'bank_name': 'ABA Bank',
-          'account_name': 'PS168',
+          'account_name': 'PS CG',
           'account_number': '000',
           'qr_image_url': '',
         });
@@ -157,7 +157,7 @@ void main() {
       () => MockClient(
         (_) async => json({
           'bank_name': 'ABA Bank',
-          'account_name': 'PS168',
+          'account_name': 'PS CG',
           'account_number': '000 000 000',
           'qr_image_url': '',
         }),

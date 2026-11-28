@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PS168 · Terms of use</title>
+<title>PS CG · Terms of use</title>
 <style>body{font-family:system-ui,-apple-system,'Noto Sans Khmer',sans-serif;max-width:720px;margin:0 auto;padding:24px 16px 48px;line-height:1.7;color:#111827;background:#fff}h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.15rem;margin:28px 0 6px}.en{color:#6b7280;font-size:.95em}.updated{color:#6b7280}li{margin:4px 0}@media(prefers-color-scheme:dark){body{background:#0a0a0a;color:#f3f4f6}.en,.updated{color:#9ca3af}}</style>
 </head><body>
 <h1>លក្ខខណ្ឌប្រើប្រាស់</h1><div class="en">Terms of use</div>
@@ -26,4 +26,4 @@
 <h2>គណនី <span class="en">· Your account</span></h2><ul>
 <li>សូមរក្សាពាក្យសម្ងាត់ជាការសម្ងាត់។ ហាងអាចបិទគណនីដែលប្រើខុសគោលបំណង<br><span class="en">Keep your password secret. The shop may block accounts that are misused</span></li>
 </ul>
-<p class="updated">PS168 · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p></body></html>
+<p class="updated">PS CG · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p></body></html>

@@ -75,7 +75,7 @@ class ReportController extends Controller
     public function salesCsv(Request $request)
     {
         [$from, $to, $orders] = $this->orders($request);
-        $name = "ps168-sales-{$from->toDateString()}-to-{$to->toDateString()}.csv";
+        $name = "pscg-sales-{$from->toDateString()}-to-{$to->toDateString()}.csv";
 
         $rows = [[
             'Date', 'Order', 'Customer', 'Phone number', 'Status', 'Payment', 'Payment status',

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 
-// A band of light that sweeps once across [child] (e.g. the PS168 logo).
+// A band of light that sweeps once across [child] (e.g. the PS CG logo).
 // It plays once and stops, so screens still settle; tapping plays it again.
 class Shine extends StatefulWidget {
   final Widget child;

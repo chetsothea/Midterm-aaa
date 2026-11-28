@@ -12,7 +12,7 @@ import 'package:phoneshop_ms/screens/payment_screen.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 const _qr =
-    '00020101021229180014ps168@aclb52045999530384054059995802KH5905PS1686010Phnom Penh6304ABCD';
+    '00020101021229180014ps168@aclb52045999530384054059995802KH5905PS CG6010Phnom Penh6304ABCD';
 
 Map<String, dynamic> _order(String payment) => {
   'id': 21,
@@ -174,7 +174,7 @@ void main() {
       () => MockClient(
         (_) async => _json({
           'bank_name': 'ABA Bank',
-          'account_name': 'PS168',
+          'account_name': 'PS CG',
           'account_number': '000',
           'qr_image_url': '',
         }),

@@ -22,7 +22,7 @@ String invoiceNumber(Order order) => order.code.isNotEmpty
 
 // One A4 page holding the invoice picture, centred with a margin
 Future<Uint8List> invoicePdf(Uint8List png) async {
-  final doc = pw.Document(title: 'PS168 invoice', creator: 'PS168');
+  final doc = pw.Document(title: 'PS CG invoice', creator: 'PS CG');
   final picture = pw.MemoryImage(png);
   doc.addPage(
     pw.Page(
@@ -547,7 +547,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   _dashes(),
                   const SizedBox(height: 14),
                   Text(
-                    tr('សូមអរគុណដែលបានទិញពី PS168'),
+                    tr('សូមអរគុណដែលបានទិញពី PS CG'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: _navy, fontWeight: FontWeight.w700),
                   ),

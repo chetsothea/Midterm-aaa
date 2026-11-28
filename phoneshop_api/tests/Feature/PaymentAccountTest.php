@@ -31,11 +31,11 @@ class PaymentAccountTest extends TestCase
     {
         $admin = $this->admin();
         $aba = $this->actingAs($admin)->post('/api/admin/payment-accounts', [
-            'bank_name' => 'ABA Bank', 'account_name' => 'PS168', 'account_number' => '000 111 222',
+            'bank_name' => 'ABA Bank', 'account_name' => 'PS CG', 'account_number' => '000 111 222',
             'qr_image' => UploadedFile::fake()->image('aba.png', 300, 300),
         ], ['Accept' => 'application/json'])->assertCreated()->json();
         $this->actingAs($admin)->postJson('/api/admin/payment-accounts', [
-            'bank_name' => 'ACLEDA Bank', 'account_name' => 'PS168', 'account_number' => '333 444',
+            'bank_name' => 'ACLEDA Bank', 'account_name' => 'PS CG', 'account_number' => '333 444',
         ])->assertCreated();
 
         $this->assertStringContainsString('/media/qr_', $aba['qr_image_url']);
@@ -58,7 +58,7 @@ class PaymentAccountTest extends TestCase
     {
         $admin = $this->admin();
         $id = $this->actingAs($admin)->postJson('/api/admin/payment-accounts', [
-            'bank_name' => 'ACLEDA Bank', 'account_name' => 'PS168', 'account_number' => '1',
+            'bank_name' => 'ACLEDA Bank', 'account_name' => 'PS CG', 'account_number' => '1',
         ])->json('id');
 
         $updated = $this->actingAs($admin)->post("/api/admin/payment-accounts/$id", [

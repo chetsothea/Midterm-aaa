@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-// "PS168" set in type: "PS" in white and "168" in the gold of the logo's bag,
+// "PS CG" set in type: "PS" in white and "CG" in the gold of the logo's bag,
 // so the name matches the icon. Drawn as text, so it stays sharp at any size.
 class BrandWordmark extends StatelessWidget {
   final double height; // roughly the height of the capital letters
@@ -26,7 +26,7 @@ class BrandWordmark extends StatelessWidget {
       ],
     );
     return Semantics(
-      label: 'PS168',
+      label: 'PS CG',
       excludeSemantics: true,
       // Shrinks rather than overflowing where there's little room
       child: FittedBox(
@@ -36,7 +36,7 @@ class BrandWordmark extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text('PS', style: style),
-            // The number in a top-to-bottom gold blend
+            // "CG" in a top-to-bottom gold blend
             ShaderMask(
               blendMode: BlendMode.srcIn,
               shaderCallback: (rect) => const LinearGradient(
@@ -44,7 +44,7 @@ class BrandWordmark extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: gold,
               ).createShader(rect),
-              child: Text('168', style: style),
+              child: Text('CG', style: style),
             ),
           ],
         ),

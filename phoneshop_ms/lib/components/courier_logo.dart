@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 // Delivery companies the admin picks from. These are simple marks in each company's
-// colour, not their official logo files; the shop's own delivery uses the PS168 logo.
+// colour, not their official logo files; the shop's own delivery uses the PS CG logo.
 const shopDelivery = 'ហាងដឹកផ្ទាល់';
 
 final couriers = {

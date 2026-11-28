@@ -55,8 +55,8 @@ const privacySections = <PolicySection>[
   ]),
   PolicySection("អ្នកណាខ្លះឃើញវា", "Who sees it", [
     (
-      "ហាង PS168 និងបុគ្គលិក (សម្រាប់ Order តែប៉ុណ្ណោះ)",
-      "The PS168 shop and its staff (for orders only)",
+      "ហាង PS CG និងបុគ្គលិក (សម្រាប់ Order តែប៉ុណ្ណោះ)",
+      "The PS CG shop and its staff (for orders only)",
     ),
     (
       "ក្រុមហ៊ុនដឹកជញ្ជូន: ឈ្មោះ លេខទូរស័ព្ទ និងអាសយដ្ឋាន ដើម្បីដឹកឥវ៉ាន់",

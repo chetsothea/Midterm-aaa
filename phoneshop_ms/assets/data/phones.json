@@ -1,5 +1,5 @@
 {
-  "_about": "Mock catalogue of 20 phones for PS168 (prices in USD). Phones released up to 2025 use their published specs and launch prices; 2026 models (iPhone 18 Pro Max, Galaxy S26 series, Xiaomi 17 Ultra, OPPO Find X10, OPPO Reno16, Redmi Note 17, HONOR Magic9 Pro Max) use estimated specs and prices for demo use. Pictures are paths inside the repo's product_images folder; colours without a picture fall back to the main one.",
+  "_about": "Mock catalogue of 20 phones for PS CG (prices in USD). Phones released up to 2025 use their published specs and launch prices; 2026 models (iPhone 18 Pro Max, Galaxy S26 series, Xiaomi 17 Ultra, OPPO Find X10, OPPO Reno16, Redmi Note 17, HONOR Magic9 Pro Max) use estimated specs and prices for demo use. Pictures are paths inside the repo's product_images folder; colours without a picture fall back to the main one.",
   "phones": [
     {
       "name": "iPhone 18 Pro Max",

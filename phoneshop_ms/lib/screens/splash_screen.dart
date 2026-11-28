@@ -124,7 +124,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'PS168 Phone Shop',
+            'PS CG Phone Shop',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.45),
               fontSize: 12,

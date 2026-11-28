@@ -105,9 +105,9 @@ class TelegramBot
                 self::connect($chat, strtolower($m[1]));
             } elseif ($text === '/stop') {
                 User::where('telegram_chat_id', $chat)->update(['telegram_chat_id' => null]);
-                self::send($chat, 'បានផ្តាច់ពីគណនី PS168 ហើយ។ អ្នកនឹងមិនទទួលសារទៀតទេ។');
+                self::send($chat, 'បានផ្តាច់ពីគណនី PS CG ហើយ។ អ្នកនឹងមិនទទួលសារទៀតទេ។');
             } else {
-                self::send($chat, "សួស្តី! ដើម្បីភ្ជាប់គណនី សូមចុច «ភ្ជាប់ Telegram» ក្នុង App PS168។\nវាយ /stop ដើម្បីឈប់ទទួលសារ។");
+                self::send($chat, "សួស្តី! ដើម្បីភ្ជាប់គណនី សូមចុច «ភ្ជាប់ Telegram» ក្នុង App PS CG។\nវាយ /stop ដើម្បីឈប់ទទួលសារ។");
             }
         }
 

@@ -97,7 +97,7 @@ const khmerToEnglish = <String, String>{
   'ថ្ងៃទិញ': 'Date',
   'អ្នកទិញ': 'Buyer',
   'ស្ថានភាពបង់ប្រាក់': 'Payment status',
-  'សូមអរគុណដែលបានទិញពី PS168': 'Thank you for shopping at PS168',
+  'សូមអរគុណដែលបានទិញពី PS CG': 'Thank you for shopping at PS CG',
   'ទាញយកវិក្កយបត្រ': 'Download invoice',
   'រក្សាទុក / ផ្ញើវិក្កយបត្រ': 'Save / share invoice',
 

@@ -128,7 +128,7 @@ class StaffAndReportsTest extends TestCase
 
         $response = $this->actingAs($this->admin)->get("/api/admin/reports/sales.csv?from=$today&to=$today")->assertOk();
         $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
-        $this->assertStringContainsString("ps168-sales-$today-to-$today.csv", $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString("pscg-sales-$today-to-$today.csv", $response->headers->get('Content-Disposition'));
 
         $csv = $response->getContent();
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);

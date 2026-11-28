@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PS168 · Privacy policy</title>
+<title>PS CG · Privacy policy</title>
 <style>body{font-family:system-ui,-apple-system,'Noto Sans Khmer',sans-serif;max-width:720px;margin:0 auto;padding:24px 16px 48px;line-height:1.7;color:#111827;background:#fff}h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.15rem;margin:28px 0 6px}.en{color:#6b7280;font-size:.95em}.updated{color:#6b7280}li{margin:4px 0}@media(prefers-color-scheme:dark){body{background:#0a0a0a;color:#f3f4f6}.en,.updated{color:#9ca3af}}</style>
 </head><body>
 <h1>គោលការណ៍ឯកជនភាព</h1><div class="en">Privacy policy</div>
@@ -19,7 +19,7 @@
 <li>ដើម្បីការពារគណនី (ឧ. កំណត់ចំនួនដង Login)<br><span class="en">To protect accounts (e.g. limiting login attempts)</span></li>
 </ul>
 <h2>អ្នកណាខ្លះឃើញវា <span class="en">· Who sees it</span></h2><ul>
-<li>ហាង PS168 និងបុគ្គលិក (សម្រាប់ Order តែប៉ុណ្ណោះ)<br><span class="en">The PS168 shop and its staff (for orders only)</span></li>
+<li>ហាង PS CG និងបុគ្គលិក (សម្រាប់ Order តែប៉ុណ្ណោះ)<br><span class="en">The PS CG shop and its staff (for orders only)</span></li>
 <li>ក្រុមហ៊ុនដឹកជញ្ជូន: ឈ្មោះ លេខទូរស័ព្ទ និងអាសយដ្ឋាន ដើម្បីដឹកឥវ៉ាន់<br><span class="en">Delivery companies: name, phone and address, to deliver your parcel</span></li>
 <li>ធនាគារ / Bakong: ពិនិត្យថាការបង់ប្រាក់ KHQR បានចូលហើយ<br><span class="en">Banks / Bakong: to confirm a KHQR payment arrived</span></li>
 <li>Google: តែពេលអ្នកជ្រើស Login ជាមួយ Google<br><span class="en">Google: only if you choose to sign in with Google</span></li>
@@ -39,4 +39,4 @@
 <li>ពាក្យសម្ងាត់ត្រូវបាន hash (មិនអាចអានបាន) ហើយការភ្ជាប់ទៅ server ប្រើ HTTPS<br><span class="en">Passwords are stored hashed (unreadable) and the app talks to the server over HTTPS</span></li>
 <li>Token Login ផុតកំណត់ក្រោយ 30 ថ្ងៃ<br><span class="en">Login tokens expire after 30 days</span></li>
 </ul>
-<p class="updated">PS168 · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p></body></html>
+<p class="updated">PS CG · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p></body></html>

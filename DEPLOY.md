@@ -1,4 +1,4 @@
-# ដាក់ PS168 ឱ្យប្រើពិត (Deploy)
+# ដាក់ PS CG ឱ្យប្រើពិត (Deploy)
 
 ឯកសារនេះពន្យល់ពីរបៀបដាក់ API (Laravel) លើ server ពិត និងរបៀប build App សម្រាប់អតិថិជន។
 ឧទាហរណ៍ខាងក្រោមប្រើ **Ubuntu 24.04 VPS** ដែលមាន nginx, PHP 8.3 និង MySQL។

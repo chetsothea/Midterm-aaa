@@ -121,7 +121,7 @@ class _BakongPayCardState extends State<BakongPayCard> {
             child: Column(
               children: [
                 Text(
-                  'PS168',
+                  'PS CG',
                   style: TextStyle(
                     color: Colors.black.withValues(alpha: 0.6),
                     fontWeight: FontWeight.w600,

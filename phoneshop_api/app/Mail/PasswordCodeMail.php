@@ -7,7 +7,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-// "Your PS168 code is 482913", in Khmer and English, plain text
+// "Your PS CG code is 482913", in Khmer and English, plain text
 class PasswordCodeMail extends Mailable
 {
     use Queueable;
@@ -16,7 +16,7 @@ class PasswordCodeMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "PS168: {$this->code} ជាលេខកូដរបស់អ្នក / your code");
+        return new Envelope(subject: "PS CG: {$this->code} ជាលេខកូដរបស់អ្នក / your code");
     }
 
     public function content(): Content

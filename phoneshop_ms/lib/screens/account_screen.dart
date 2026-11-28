@@ -528,7 +528,7 @@ class _AccountScreenState extends State<AccountScreen> {
           const SizedBox(height: 14),
           const Center(
             child: Text(
-              'PS168 • v1.0.0',
+              'PS CG • v1.0.0',
               style: TextStyle(color: Colors.black38, fontSize: 12),
             ),
           ),

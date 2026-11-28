@@ -6,7 +6,7 @@ void main() {
   testWidgets('the shine sweeps once, then the screen settles', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Center(child: Shine(child: Text('PS168'))),
+        home: Center(child: Shine(child: Text('PS CG'))),
       ),
     );
 
@@ -18,7 +18,7 @@ void main() {
     expect(find.byType(ShaderMask), findsNothing);
 
     // Tapping plays it again
-    await tester.tap(find.text('PS168'));
+    await tester.tap(find.text('PS CG'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byType(ShaderMask), findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
         child: MaterialApp(
           home: Column(
             children: [
-              Shine(child: Text('PS168')),
+              Shine(child: Text('PS CG')),
               Entrance(index: 2, child: Text('card')),
             ],
           ),

@@ -45,7 +45,7 @@ class TelegramController extends Controller
         $user = $request->user();
         $chat = $user->telegram_chat_id;
         $user->forceFill(['telegram_chat_id' => null, 'telegram_link_code' => null])->save();
-        TelegramBot::send($chat, 'បានផ្តាច់ពីគណនី PS168 ហើយ។');
+        TelegramBot::send($chat, 'បានផ្តាច់ពីគណនី PS CG ហើយ។');
 
         return ['connected' => false];
     }

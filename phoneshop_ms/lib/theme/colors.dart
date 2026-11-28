@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'spacing.dart';
 
-// The PS168 look in one place, in two moods the customer can switch between
+// The PS CG look in one place, in two moods the customer can switch between
 // (☀️ / 🌙, lib/services/theme_mode.dart):
 //  - Dark: premium and minimal (Apple Store app / Nothing): a near-black page,
 //    frosted-glass cards.

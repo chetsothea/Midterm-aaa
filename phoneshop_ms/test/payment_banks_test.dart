@@ -30,14 +30,14 @@ final _order = {
 const _aba = {
   'id': 1,
   'bank_name': 'ABA Bank',
-  'account_name': 'PS168 SHOP',
+  'account_name': 'PS CG SHOP',
   'account_number': '000 111 222',
   'qr_image_url': '',
 };
 const _acleda = {
   'id': 2,
   'bank_name': 'ACLEDA Bank',
-  'account_name': 'PS168 ACLEDA',
+  'account_name': 'PS CG ACLEDA',
   'account_number': '333 444 555',
   'qr_image_url': '',
 };
@@ -79,7 +79,7 @@ void main() {
     await tester.tap(find.text('ACLEDA'));
     await tester.pumpAndSettle();
     expect(find.text('333 444 555'), findsOneWidget);
-    expect(find.text('PS168 ACLEDA'), findsOneWidget);
+    expect(find.text('PS CG ACLEDA'), findsOneWidget);
     expect(find.text('000 111 222'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -137,7 +137,7 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'ACLEDA'));
       await tester.pump();
       final fields = find.byType(TextFormField);
-      await tester.enterText(fields.at(1), 'PS168 ACLEDA');
+      await tester.enterText(fields.at(1), 'PS CG ACLEDA');
       await tester.enterText(fields.at(2), '333 444 555');
       await tester.tap(find.text('រក្សាទុក'));
       await tester.pumpAndSettle();

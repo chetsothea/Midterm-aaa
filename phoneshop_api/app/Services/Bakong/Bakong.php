@@ -30,12 +30,12 @@ class Bakong
     {
         return Khqr::individual(
             self::accountId(),
-            (string) config('shop.bakong.merchant_name', 'PS168'),
+            (string) config('shop.bakong.merchant_name', 'PS CG'),
             (string) config('shop.bakong.merchant_city', 'Phnom Penh'),
             $amount,
             self::currency(),
             $billNumber,
-            'PS168',
+            'PS CG',
             $expiresAtMs,
         );
     }

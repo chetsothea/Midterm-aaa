@@ -66,7 +66,7 @@ class MyApp extends StatelessWidget {
   Widget _app(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'PS168',
+      title: 'PS CG',
       // Colours, buttons, fields, cards, dialogs… (lib/theme.dart), in the
       // mode the customer picked; the colours fade into each other
       theme: appTheme(AppThemeMode.instance.brightness),

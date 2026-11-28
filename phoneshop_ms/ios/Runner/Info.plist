@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>PS168</string>
+	<string>PS CG</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -32,11 +32,11 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo for your PS168 profile picture.</string>
+	<string>Take a photo for your PS CG profile picture.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>PS168 connects to the shop server on your local network to load phones and orders.</string>
+	<string>PS CG connects to the shop server on your local network to load phones and orders.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a photo for your PS168 profile picture.</string>
+	<string>Choose a photo for your PS CG profile picture.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

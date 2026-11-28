@@ -1,7 +1,7 @@
 @php
     $title = $phone->name.' · $'.number_format($price, 2);
     $about = trim(($phone->brand ? $phone->brand.' · ' : '').($phone->storage ? $phone->storage.' · ' : '').($phone->condition === 'New' ? 'ថ្មី' : $phone->condition));
-    $desc = $about.($phone->stock > 0 ? ' · មានក្នុងស្តុក' : ' · អស់ស្តុក').' — PS168';
+    $desc = $about.($phone->stock > 0 ? ' · មានក្នុងស្តុក' : ' · អស់ស្តុក').' — PS CG';
 @endphp
 <!doctype html>
 <html lang="km">
@@ -12,7 +12,7 @@
 <meta name="description" content="{{ $desc }}">
 {{-- What Facebook, Telegram and messengers show when the link is pasted --}}
 <meta property="og:type" content="product">
-<meta property="og:site_name" content="PS168">
+<meta property="og:site_name" content="PS CG">
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:url" content="{{ url('p/'.$phone->id) }}">
@@ -42,7 +42,7 @@ h1{font-size:1.25rem;margin:12px 0 4px}.price{font-size:1.6rem;font-weight:800;c
     <div class="price">${{ number_format($price, 2) }}</div>
     <div class="muted">{{ $desc }}</div>
     @if ($open)
-        <a class="btn" href="{{ $open }}">មើលក្នុងហាង PS168</a>
+        <a class="btn" href="{{ $open }}">មើលក្នុងហាង PS CG</a>
     @elseif (config('shop.telegram'))
         <a class="btn" href="https://t.me/{{ ltrim(config('shop.telegram'), '@') }}">សួរហាងតាម Telegram</a>
     @endif

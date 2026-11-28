@@ -913,7 +913,7 @@ class ApiService {
       headers: {..._headers, 'Accept': 'text/csv'},
     );
     if (response.statusCode != 200) _handle(response);
-    return ('ps168-sales-${_day(from)}-to-${_day(to)}.csv', response.bodyBytes);
+    return ('pscg-sales-${_day(from)}-to-${_day(to)}.csv', response.bodyBytes);
   }
 
   static Future<List<Map<String, dynamic>>> fetchStaff() async => [
