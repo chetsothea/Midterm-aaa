@@ -250,9 +250,23 @@ class Product extends Model
     }
 
     // Full URL built from the current request host, so it works from the emulator (10.0.2.2) too
+    // A phone saved with only colour pictures shows its first colour's picture
+    // everywhere a single picture is shown (lists, cards, orders)
     public function getImageUrlAttribute(): string
     {
-        return self::uploadUrl($this->image);
+        return self::uploadUrl($this->image ?: $this->firstColorImage());
+    }
+
+    private function firstColorImage(): ?string
+    {
+        $images = array_filter($this->color_images ?? []);
+        foreach (array_map('trim', explode(',', (string) $this->color)) as $color) {
+            if (! empty($images[$color])) {
+                return $images[$color];
+            }
+        }
+
+        return $images ? reset($images) : null;
     }
 
     // {"Blue": "http://.../uploads/abc.jpg", ...} — the picture to show when that colour is picked

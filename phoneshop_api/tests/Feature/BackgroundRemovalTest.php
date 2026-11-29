@@ -68,6 +68,48 @@ class BackgroundRemovalTest extends TestCase
         @unlink($path);
     }
 
+    public function test_a_plain_pink_backdrop_comes_off_and_a_pink_phone_stays(): void
+    {
+        // Pale pink phone with a dark frame around a screen the colour of the backdrop
+        $img = imagecreatetruecolor(200, 200);
+        imagefill($img, 0, 0, imagecolorallocate($img, 254, 199, 255));
+        imagefilledrectangle($img, 60, 20, 140, 180, imagecolorallocate($img, 250, 219, 216));
+        imagefilledrectangle($img, 100, 30, 135, 170, imagecolorallocate($img, 20, 20, 20));
+        imagefilledrectangle($img, 104, 34, 131, 166, imagecolorallocate($img, 255, 205, 254));
+        $path = tempnam(sys_get_temp_dir(), 'pink').'.jpg';
+        imagejpeg($img, $path, 95);
+
+        $name = BackgroundRemover::process($path);
+        $png = dirname($path).'/'.$name;
+        [$w, $h] = getimagesize($png);
+        $this->assertSame(127, $this->alphaAt($png, 0, 0)); // backdrop: clear
+        $this->assertSame(0, $this->alphaAt($png, (int) ($w * 0.2), (int) ($h / 2))); // body: solid
+        $this->assertSame(0, $this->alphaAt($png, (int) ($w * 0.75), (int) ($h / 2))); // screen: kept
+        @unlink($path);
+        @unlink($png);
+    }
+
+    public function test_a_dark_backdrop_is_left_alone(): void
+    {
+        // A black phone on black: taking the backdrop would take the phone's frame too
+        $img = imagecreatetruecolor(100, 100);
+        imagefill($img, 0, 0, imagecolorallocate($img, 10, 10, 10));
+        imagefilledrectangle($img, 30, 10, 70, 90, imagecolorallocate($img, 25, 25, 25));
+        $path = tempnam(sys_get_temp_dir(), 'dark').'.jpg';
+        imagejpeg($img, $path);
+        $this->assertNull(BackgroundRemover::process($path));
+        @unlink($path);
+    }
+
+    public function test_a_phone_with_only_colour_pictures_shows_its_first_colour_everywhere(): void
+    {
+        $phone = Product::create(['name' => 'iPhone 13', 'price' => 190, 'stock' => 5, 'color' => 'Black, White, Pink']);
+        $phone->forceFill(['color_images' => ['Pink' => 'pink.png', 'White' => 'white.png']])->save();
+
+        $this->assertStringEndsWith('white.png', $phone->fresh()->image_url); // first colour that has one
+        $this->getJson('/api/products')->assertJsonPath('0.image_url', $phone->fresh()->image_url);
+    }
+
     public function test_an_uploaded_product_picture_is_saved_without_its_background(): void
     {
         $admin = User::create(['name' => 'Admin', 'email' => 'admin', 'password' => 'admin123', 'role' => 'admin']);

@@ -6,7 +6,8 @@ use GdImage;
 use SplFixedArray;
 
 // Takes the background off a product photo: a white, light-grey or
-// "fake transparent" checkerboard backdrop becomes real transparency.
+// "fake transparent" checkerboard backdrop becomes real transparency, and so
+// does any other plain backdrop (pink, blue ...) that fills the picture's edges.
 //
 // It starts from the picture's edges and spreads inwards through every
 // light, colourless pixel it can reach, so the white or silver parts *inside*
@@ -21,6 +22,15 @@ class BackgroundRemover
     // …and this close to grey (max - min channel)
     private const MAX_COLOUR = 22;
 
+    // A plain coloured backdrop: how close a pixel must be to its colour
+    private const NEAR_BACKDROP = 30;
+
+    // …and how far from it a pixel next to the backdrop still blends in
+    private const FRINGE = 60;
+
+    // The backdrop colour when the edges are one plain colour, else null
+    private static ?array $plain = null;
+
     // Writes <name>.png next to $path and returns its file name, or null when
     // the picture has no light backdrop to remove (it is left as it is).
     public static function process(string $path): ?string
@@ -32,6 +42,7 @@ class BackgroundRemover
         $w = imagesx($image);
         $h = imagesy($image);
 
+        self::$plain = self::plainEdgeColour($image, $w, $h);
         $background = self::floodFromEdges($image, $w, $h);
         $removed = 0;
         for ($i = 0; $i < $w * $h; $i++) {
@@ -69,6 +80,13 @@ class BackgroundRemover
                     $bright = ($r + $g + $b) / 3;
                     if ($bright > 170) {
                         $alpha = (int) min(110, ($bright - 170) / 85 * 127);
+                    }
+                    // On a coloured backdrop: the closer to its colour, the more see-through
+                    if (self::$plain) {
+                        $near = self::distance([$r, $g, $b], self::$plain);
+                        if ($near < self::FRINGE) {
+                            $alpha = max($alpha, (int) ((self::FRINGE - $near) / self::FRINGE * 110));
+                        }
                     }
                 }
                 imagesetpixel($out, $x, $y, imagecolorallocatealpha($out, $r, $g, $b, $alpha));
@@ -133,8 +151,43 @@ class BackgroundRemover
         $g = ($rgb >> 8) & 255;
         $b = $rgb & 255;
 
-        return min($r, $g, $b) >= self::MIN_BRIGHTNESS
+        $light = min($r, $g, $b) >= self::MIN_BRIGHTNESS
             && max($r, $g, $b) - min($r, $g, $b) <= self::MAX_COLOUR;
+
+        return $light || (self::$plain && self::distance([$r, $g, $b], self::$plain) <= self::NEAR_BACKDROP);
+    }
+
+    // The edges' colour when (almost) every edge pixel is that one colour:
+    // a photo shot on a plain backdrop. Null for busy edges (a real scene).
+    private static function plainEdgeColour(GdImage $image, int $w, int $h): ?array
+    {
+        $pixels = [];
+        $step = max(1, intdiv($w + $h, 400));
+        for ($x = 0; $x < $w; $x += $step) {
+            $pixels[] = imagecolorat($image, $x, 0);
+            $pixels[] = imagecolorat($image, $x, $h - 1);
+        }
+        for ($y = 0; $y < $h; $y += $step) {
+            $pixels[] = imagecolorat($image, 0, $y);
+            $pixels[] = imagecolorat($image, $w - 1, $y);
+        }
+        $rgb = array_map(fn ($v) => [($v >> 16) & 255, ($v >> 8) & 255, $v & 255], $pixels);
+        $median = [];
+        foreach ([0, 1, 2] as $c) {
+            $channel = array_column($rgb, $c);
+            sort($channel);
+            $median[$c] = $channel[intdiv(count($channel), 2)];
+        }
+        $close = count(array_filter($rgb, fn ($p) => self::distance($p, $median) <= 18));
+        // Not dark backdrops: a black phone's frame would go with them
+        $light = array_sum($median) / 3 >= 140;
+
+        return $light && $close >= count($rgb) * 0.9 ? $median : null;
+    }
+
+    private static function distance(array $a, array $b): float
+    {
+        return sqrt(($a[0] - $b[0]) ** 2 + ($a[1] - $b[1]) ** 2 + ($a[2] - $b[2]) ** 2);
     }
 
     // Every backdrop pixel reachable from the border, as a flat true/false grid
